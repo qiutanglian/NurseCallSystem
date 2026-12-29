@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HOLDYEAR MU-800 護理站主機面板模擬器</title>
+<style>
+  * { box-sizing: border-box; user-select: none; font-family: "Microsoft JhengHei", "Segoe UI", Arial, sans-serif; }
+  body { background-color: #eef1f5; display: flex; align-items: center; justify-content: center; min-height: 100vh; margin: 0; padding: 20px; }
+  .console-wrapper { display: flex; align-items: flex-start; position: relative; filter: drop-shadow(0 18px 28px rgba(0,0,0,0.22)); }
+  .handset-cradle { width: 155px; height: 410px; background: linear-gradient(145deg, #dcdad5, #c8c5be); border-radius: 18px 0 0 18px; margin-top: 45px; padding: 15px; position: relative; border: 1px solid #b5b2aa; border-right: none; display: flex; justify-content: center; }
+  .handset { width: 112px; height: 430px; background: linear-gradient(90deg, #f3f2ee 0%, #e4e2dc 65%, #cfcdc6 100%); border-radius: 36px; position: absolute; top: -32px; box-shadow: -6px 8px 16px rgba(0,0,0,0.25), inset 2px 2px 5px #fff; cursor: pointer; display: flex; flex-direction: column; justify-content: space-between; align-items: center; padding: 28px 0; }
+  .handset-ear, .handset-mouth { width: 96px; height: 95px; background: linear-gradient(145deg, #ebe9e4, #dad7d0); border-radius: 28px; box-shadow: inset 0 -3px 6px rgba(0,0,0,0.08); }
+  .handset-grip { width: 74px; height: 180px; background: linear-gradient(90deg, #efeee9, #dfddd6); border-radius: 16px; }
+  .coiled-cord { position: absolute; bottom: -48px; left: 25px; width: 240px; height: 55px; border-bottom: 14px dashed #dcdad3; border-left: 14px solid #dcdad3; border-right: 14px solid #dcdad3; border-radius: 0 0 45px 45px; z-index: -1; }
+  .main-unit { width: 660px; height: 465px; background: linear-gradient(160deg, #eceae4 0%, #dedcd5 80%, #cfcdc5 100%); border-radius: 18px 24px 24px 18px; padding: 26px 32px; border: 1px solid #bab7af; display: flex; flex-direction: column; justify-content: space-between; position: relative; }
+  .top-header-panel { width: 100%; height: 135px; background: linear-gradient(180deg, #3c5266 0%, #2f4354 100%); border-radius: 8px; padding: 16px 26px; display: flex; justify-content: space-between; align-items: center; box-shadow: inset 0 2px 6px rgba(0,0,0,0.4); }
+  .brand-title { color: #e6ecf2; font-size: 13px; font-weight: 700; letter-spacing: 0.6px; line-height: 1.45; align-self: flex-end; }
+  .lcd-bezel { background: #23313d; padding: 10px 14px; border-radius: 6px; border: 2px solid #536b80; box-shadow: inset 0 3px 8px rgba(0,0,0,0.6); }
+  .lcd-screen { width: 250px; height: 68px; background: #8ba83b; color: #1a2605; font-family: "Courier New", Courier, monospace; font-weight: bold; font-size: 22px; padding: 6px 14px; border-radius: 3px; display: flex; flex-direction: column; justify-content: center; line-height: 1.3; box-shadow: inset 0 2px 5px rgba(0,0,0,0.35); letter-spacing: 2px; }
+  .lcd-line { height: 28px; display: flex; align-items: center; }
+  .lower-section { display: flex; justify-content: space-between; align-items: flex-start; margin-top: 22px; height: 265px; }
+  .left-controls { width: 245px; display: flex; flex-direction: column; align-items: center; }
+  .speaker-grille { width: 210px; height: 92px; display: flex; flex-direction: column; justify-content: space-between; transform: skewX(-18deg); margin-bottom: 18px; }
+  .speaker-slot { height: 4px; background: #8d8b84; border-radius: 2px; box-shadow: inset 0 1px 2px rgba(0,0,0,0.5); }
+  .volume-control { display: flex; flex-direction: column; align-items: center; margin-bottom: 10px; }
+  .volume-label { font-size: 10px; font-weight: bold; color: #333; margin-bottom: 3px; }
+  .volume-wheel { width: 46px; height: 10px; background: repeating-linear-gradient(90deg, #222, #222 3px, #555 3px, #555 6px); border-radius: 4px; cursor: pointer; border: 1px solid #111; }
+  .status-buttons { display: flex; gap: 18px; align-items: flex-start; }
+  .status-btn-group { display: flex; flex-direction: column; align-items: center; }
+  .top-tag { font-size: 9px; background: #fff; border: 1px solid #888; padding: 1px 4px; margin-bottom: 4px; color: #222; font-weight: bold; white-space: nowrap; }
+  .sq-btn { width: 34px; height: 34px; border-radius: 4px; border: 2px solid #333; cursor: pointer; box-shadow: 0 3px 0 #555; transition: transform 0.08s; }
+  .sq-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #555; }
+  .btn-yellow { background: #f2c922; }
+  .btn-green { background: #48b846; }
+  .btn-red { background: #d93829; }
+  .bottom-eng { font-size: 9px; font-weight: bold; color: #333; margin-top: 4px; }
+  .reset-sub { font-size: 9px; color: #444; margin-top: 2px; text-align: center; line-height: 1.2; }
+  .keypad-panel { width: 310px; background: #c8ccd1; border: 1px solid #9da2a8; border-radius: 6px; padding: 12px 16px 16px; box-shadow: inset 0 1px 3px rgba(255,255,255,0.6); }
+  .keypad-brand { display: flex; align-items: center; gap: 6px; font-weight: 800; font-size: 13px; color: #394856; margin-bottom: 10px; letter-spacing: 0.8px; }
+  .brand-icon { width: 16px; height: 12px; border: 2.5px solid #394856; border-radius: 3px; transform: skewX(-15deg); }
+  .num-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px 10px; margin-bottom: 10px; }
+  .num-btn { height: 22px; background: linear-gradient(180deg, #757c84, #5a6068); color: #fff; border: 1px solid #444950; border-radius: 12px; font-size: 13px; font-weight: bold; cursor: pointer; box-shadow: 0 2px 2px rgba(0,0,0,0.25); }
+  .num-btn:active { transform: translateY(1px); background: #484d54; }
+  .fn-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px 10px; margin-bottom: 14px; }
+  .fn-btn { height: 24px; background: linear-gradient(180deg, #6b727a, #525860); color: #fff; border: 1px solid #3f444b; border-radius: 4px; font-size: 13px; font-weight: bold; cursor: pointer; display: flex; align-items: baseline; justify-content: center; gap: 3px; box-shadow: 0 2px 2px rgba(0,0,0,0.25); }
+  .fn-btn span { font-size: 9px; font-weight: normal; opacity: 0.9; }
+  .fn-btn:active { transform: translateY(1px); }
+  .action-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px; }
+  .act-btn { height: 30px; background: linear-gradient(180deg, #538aa8, #3d6f8b); color: #fff; border: 1px solid #2c556c; border-radius: 4px; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.1; box-shadow: 0 2px 3px rgba(0,0,0,0.25); }
+  .act-btn .zh { font-size: 10px; font-weight: bold; }
+  .act-btn .en { font-size: 9px; opacity: 0.95; }
+  .act-btn:active { transform: translateY(1px); }
+</style>
+</head>
+<body>
+<div class="console-wrapper">
+  <div class="handset-cradle">
+    <div class="handset">
+      <div class="handset-ear"></div>
+      <div class="handset-grip"></div>
+      <div class="handset-mouth"></div>
+    </div>
+    <div class="coiled-cord"></div>
+  </div>
+  <div class="main-unit">
+    <div class="top-header-panel">
+      <div class="brand-title">NURSE CALL SYSTEM<br>MASTER UNIT</div>
+      <div class="lcd-bezel">
+        <div class="lcd-screen">
+          <div class="lcd-line" id="lcd-line1"></div>
+          <div class="lcd-line" id="lcd-line2"></div>
+        </div>
+      </div>
+    </div>
+    <div class="lower-section">
+      <div class="left-controls">
+        <div class="speaker-grille">
+          <div class="speaker-slot"></div><div class="speaker-slot"></div><div class="speaker-slot"></div><div class="speaker-slot"></div>
+          <div class="speaker-slot"></div><div class="speaker-slot"></div><div class="speaker-slot"></div><div class="speaker-slot"></div>
+        </div>
+        <div class="volume-control">
+          <div class="volume-label">VOLUME</div>
+          <div class="volume-wheel"></div>
+        </div>
+        <div class="status-buttons">
+          <div class="status-btn-group">
+            <div class="top-tag">靜音</div>
+            <button type="button" class="sq-btn btn-yellow"></button>
+            <div class="bottom-eng">SILENT</div>
+          </div>
+          <div class="status-btn-group">
+            <div class="top-tag">系統復歸</div>
+            <button type="button" class="sq-btn btn-green"></button>
+            <div class="bottom-eng">RESET</div>
+            <div class="reset-sub">+<br>復位鍵</div>
+          </div>
+          <div class="status-btn-group">
+            <div class="top-tag">前置音樂</div>
+            <button type="button" class="sq-btn btn-red"></button>
+            <div class="bottom-eng">CHIME</div>
+          </div>
+        </div>
+      </div>
+      <div class="keypad-panel">
+        <div class="keypad-brand"><div class="brand-icon"></div><span>HOLDYEAR</span></div>
+        <div class="num-grid" id="num-grid"></div>
+        <div class="fn-grid" id="fn-grid"></div>
+        <div class="action-grid">
+          <button type="button" class="act-btn"><span class="zh">視窗取消</span><span class="en">Display Room</span></button>
+          <div></div>
+          <button type="button" class="act-btn" onclick="pushTalk()"><span class="zh">單一對講</span><span class="en">Push Talk</span></button>
+          <button type="button" class="act-btn"><span class="zh">全部呼叫</span><span class="en">All Call</span></button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+  let buffer = "";
+  let resetOnNextInput = false;
+  const memoryMap = {};
+  const line1 = document.getElementById("lcd-line1");
+  const line2 = document.getElementById("lcd-line2");
+
+  const nums = ["1","2","3","4","5","6","7","8","9","0"];
+  const numGrid = document.getElementById("num-grid");
+  nums.forEach(n => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "num-btn";
+    b.textContent = n;
+    b.onclick = () => inputChar(n);
+    numGrid.appendChild(b);
+  });
+
+  const fns = [["A","F1"],["B","F2"],["C","F3"],["D","F4"],["E","F5"],["F","F6"],["G","F7"],["H","F8"]];
+  const fnGrid = document.getElementById("fn-grid");
+  fns.forEach(([ch, sub]) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "fn-btn";
+    b.innerHTML = `${ch}<span>${sub}</span>`;
+    if (ch === "H") b.onclick = saveSetting;
+    else if (ch !== "G") b.onclick = () => inputChar(ch);
+    fnGrid.appendChild(b);
+  });
+
+  function renderScreen() {
+    line1.textContent = buffer.slice(0, 2);
+    line2.textContent = buffer.slice(2, 5);
+  }
+
+  function inputChar(ch) {
+    if (resetOnNextInput) {
+      buffer = "";
+      resetOnNextInput = false;
+    }
+    if (buffer.length < 5) {
+      buffer += ch;
+      renderScreen();
+    }
+  }
+
+  function saveSetting() {
+    if (buffer.length === 5) {
+      memoryMap[buffer.slice(0, 2)] = buffer.slice(2, 5);
+      resetOnNextInput = true;
+    }
+  }
+
+  function pushTalk() {
+    const prefix = buffer.slice(0, 2);
+    if (prefix.length === 2) {
+      const result = memoryMap[prefix] !== undefined ? memoryMap[prefix] : "";
+      buffer = prefix + result;
+      renderScreen();
+      resetOnNextInput = true;
+    }
+  }
+
+</script>
+</body>
+</html>
