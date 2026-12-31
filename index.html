@@ -6,7 +6,104 @@
 <title>HOLDYEAR MU-800 護理站主機面板模擬器</title>
 <style>
   * { box-sizing: border-box; user-select: none; font-family: "Microsoft JhengHei", "Segoe UI", Arial, sans-serif; }
-  body { background-color: #eef1f5; display: flex; align-items: center; justify-content: center; min-height: 100vh; margin: 0; padding: 20px; }
+  body {
+    background-color: #eef1f5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    margin: 0;
+    padding: 20px;
+    gap: 28px;
+  }
+
+  /* 左側儲存資料表格（電腦版直接並排顯示） */
+  .data-panel {
+    width: 470px;
+    height: 465px;
+    background: #ffffff;
+    border: 1px solid #c5cad1;
+    border-radius: 12px;
+    box-shadow: 0 10px 24px rgba(0,0,0,0.12);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .data-header {
+    background: #2f4354;
+    color: #fff;
+    padding: 12px 16px;
+    font-size: 14px;
+    font-weight: bold;
+    letter-spacing: 0.5px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .data-header-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .data-header span { font-size: 11px; font-weight: normal; opacity: 0.85; }
+  .collapse-btn {
+    display: none;
+    background: rgba(255, 255, 255, 0.18);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 4px;
+    padding: 3px 8px;
+    font-size: 12px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+  .collapse-btn:active { background: rgba(255, 255, 255, 0.3); }
+
+  /* 移動端左側 >> 展開按鈕與遮罩（電腦版隱藏） */
+  .mobile-drawer-toggle {
+    display: none;
+  }
+  .drawer-backdrop {
+    display: none;
+  }
+
+  .table-wrapper {
+    flex: 1;
+    overflow-y: auto;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    text-align: center;
+  }
+  thead th {
+    position: sticky;
+    top: 0;
+    background: #dfe4ea;
+    color: #2c3a47;
+    padding: 9px 6px;
+    border-bottom: 1px solid #b8c0c8;
+    font-weight: bold;
+  }
+  tbody td {
+    padding: 8px 6px;
+    border-bottom: 1px solid #eceff3;
+    color: #222;
+    font-family: "Courier New", Courier, monospace;
+    font-weight: bold;
+  }
+  tbody tr:nth-child(even) { background-color: #f8fafc; }
+  tbody tr.invalid-row td { color: #c0392b; background-color: #fdf2f2; }
+  .empty-tip {
+    text-align: center;
+    color: #888;
+    padding: 40px 10px;
+    font-size: 13px;
+    font-family: "Microsoft JhengHei", sans-serif;
+  }
+
+  /* 主機外觀 */
   .console-wrapper { display: flex; align-items: flex-start; position: relative; filter: drop-shadow(0 18px 28px rgba(0,0,0,0.22)); }
   .handset-cradle { width: 155px; height: 410px; background: linear-gradient(145deg, #dcdad5, #c8c5be); border-radius: 18px 0 0 18px; margin-top: 45px; padding: 15px; position: relative; border: 1px solid #b5b2aa; border-right: none; display: flex; justify-content: center; }
   .handset { width: 112px; height: 430px; background: linear-gradient(90deg, #f3f2ee 0%, #e4e2dc 65%, #cfcdc6 100%); border-radius: 36px; position: absolute; top: -32px; box-shadow: -6px 8px 16px rgba(0,0,0,0.25), inset 2px 2px 5px #fff; cursor: pointer; display: flex; flex-direction: column; justify-content: space-between; align-items: center; padding: 28px 0; }
@@ -51,9 +148,208 @@
   .act-btn .zh { font-size: 10px; font-weight: bold; }
   .act-btn .en { font-size: 9px; opacity: 0.95; }
   .act-btn:active { transform: translateY(1px); }
+
+  /* 移動端 RWD：僅顯示 LCD 螢幕與按鍵區，左側提供 >> 抽屜圖示拉出表格 */
+  @media (max-width: 768px) {
+    body {
+      padding: 12px 12px 12px 26px;
+      align-items: flex-start;
+    }
+    .handset-cradle,
+    .brand-title,
+    .left-controls {
+      display: none !important;
+    }
+
+    /* 左側邊緣 >> 展開圖示按鈕 */
+    .mobile-drawer-toggle {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: fixed;
+      left: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 32px;
+      min-height: 68px;
+      padding: 8px 4px;
+      background: #2f4354;
+      color: #fff;
+      border: 1px solid #536b80;
+      border-left: none;
+      border-radius: 0 10px 10px 0;
+      box-shadow: 2px 4px 12px rgba(0, 0, 0, 0.28);
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+      z-index: 900;
+      gap: 4px;
+    }
+    .mobile-drawer-toggle .badge {
+      background: #8ba83b;
+      color: #1a2605;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 8px;
+      font-family: "Courier New", monospace;
+    }
+    .mobile-drawer-toggle.hidden {
+      display: none;
+    }
+
+    /* 半透明背景遮罩 */
+    .drawer-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      z-index: 950;
+    }
+    .drawer-backdrop.show {
+      display: block;
+    }
+
+    /* 左側抽屜滑出表格 */
+    .data-panel {
+      position: fixed;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 90vw;
+      max-width: 440px;
+      height: 100dvh;
+      border-radius: 0 14px 14px 0;
+      border-left: none;
+      z-index: 1000;
+      transform: translateX(-105%);
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .data-panel.open {
+      transform: translateX(0);
+    }
+    .collapse-btn {
+      display: inline-block;
+    }
+    table {
+      font-size: 12px;
+    }
+    thead th, tbody td {
+      padding: 8px 4px;
+    }
+
+    .console-wrapper {
+      width: 100%;
+      max-width: 400px;
+      margin: 0 auto;
+    }
+    .main-unit {
+      width: 100%;
+      height: auto;
+      padding: 16px;
+      border-radius: 16px;
+      gap: 16px;
+    }
+    .top-header-panel {
+      height: auto;
+      padding: 14px;
+      justify-content: center;
+    }
+    .lcd-bezel {
+      width: 100%;
+      padding: 10px;
+    }
+    .lcd-screen {
+      width: 100%;
+      height: 76px;
+      font-size: 26px;
+    }
+    .lower-section {
+      margin-top: 0;
+      height: auto;
+      width: 100%;
+    }
+    .keypad-panel {
+      width: 100%;
+      padding: 14px 14px 18px;
+    }
+    .num-grid {
+      gap: 10px 8px;
+      margin-bottom: 12px;
+    }
+    .num-btn {
+      height: 36px;
+      border-radius: 18px;
+      font-size: 16px;
+    }
+    .fn-grid {
+      gap: 10px 8px;
+      margin-bottom: 16px;
+    }
+    .fn-btn {
+      height: 38px;
+      font-size: 16px;
+    }
+    .fn-btn span {
+      font-size: 11px;
+    }
+    .action-grid {
+      gap: 10px 12px;
+    }
+    .act-btn {
+      height: 46px;
+    }
+    .act-btn .zh {
+      font-size: 13px;
+    }
+    .act-btn .en {
+      font-size: 11px;
+    }
+  }
 </style>
 </head>
 <body>
+
+<!-- 移動端左側 >> 展開按鈕 -->
+<button type="button" class="mobile-drawer-toggle" id="drawer-toggle" onclick="toggleDrawer(true)" title="展開已儲存對照表">
+  <span>&gt;&gt;</span>
+  <span class="badge" id="record-badge">0</span>
+</button>
+
+<!-- 移動端點擊背景收合遮罩 -->
+<div class="drawer-backdrop" id="drawer-backdrop" onclick="toggleDrawer(false)"></div>
+
+<!-- 左側：即時儲存對照表（電腦版常駐、移動端抽屜展開） -->
+<div class="data-panel" id="data-panel">
+  <div class="data-header">
+    <div>已儲存編碼與床號對照表</div>
+    <div class="data-header-right">
+      <span>範圍 0～95</span>
+      <button type="button" class="collapse-btn" onclick="toggleDrawer(false)">&lt;&lt; 收合</button>
+    </div>
+  </div>
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th>十進制</th>
+          <th>16進制</th>
+          <th>二進制</th>
+          <th>開關編號</th>
+          <th>床號表</th>
+        </tr>
+      </thead>
+      <tbody id="record-tbody">
+        <tr>
+          <td colspan="5" class="empty-tip">尚未儲存資料（輸入 5 碼後按 H 鍵儲存）</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- 右側：主機面板 -->
 <div class="console-wrapper">
   <div class="handset-cradle">
     <div class="handset">
@@ -116,12 +412,18 @@
     </div>
   </div>
 </div>
+
 <script>
   let buffer = "";
   let resetOnNextInput = false;
   const memoryMap = {};
   const line1 = document.getElementById("lcd-line1");
   const line2 = document.getElementById("lcd-line2");
+  const recordTbody = document.getElementById("record-tbody");
+  const recordBadge = document.getElementById("record-badge");
+  const dataPanel = document.getElementById("data-panel");
+  const drawerToggle = document.getElementById("drawer-toggle");
+  const drawerBackdrop = document.getElementById("drawer-backdrop");
 
   const nums = ["1","2","3","4","5","6","7","8","9","0"];
   const numGrid = document.getElementById("num-grid");
@@ -146,6 +448,18 @@
     fnGrid.appendChild(b);
   });
 
+  function toggleDrawer(open) {
+    if (open) {
+      dataPanel.classList.add("open");
+      drawerBackdrop.classList.add("show");
+      drawerToggle.classList.add("hidden");
+    } else {
+      dataPanel.classList.remove("open");
+      drawerBackdrop.classList.remove("show");
+      drawerToggle.classList.remove("hidden");
+    }
+  }
+
   function renderScreen() {
     line1.textContent = buffer.slice(0, 2);
     line2.textContent = buffer.slice(2, 5);
@@ -162,10 +476,81 @@
     }
   }
 
+  function convertCodeRule(hexStr) {
+    const dec = parseInt(hexStr, 16);
+    const hexFormatted = dec.toString(16).toUpperCase().padStart(2, "0");
+    const binRaw = dec.toString(2).padStart(8, "0");
+    const binFormatted = binRaw.slice(0, 4) + " " + binRaw.slice(4, 8);
+
+    if (dec < 0 || dec > 95) {
+      const note = (dec >= 96 && dec <= 100) ? "未開放(96~100)" : "超出範圍(>95)";
+      return {
+        dec: dec,
+        hex: hexFormatted,
+        bin: binFormatted,
+        switches: note,
+        isValid: false
+      };
+    }
+
+    if (dec === 0) {
+      return {
+        dec: 0,
+        hex: "00",
+        bin: "0000 0000",
+        switches: "全部 OFF",
+        isValid: true
+      };
+    }
+
+    const activeSwitches = [];
+    for (let n = 1; n <= 7; n++) {
+      if ((dec & (1 << (n - 1))) !== 0) {
+        activeSwitches.push(n);
+      }
+    }
+
+    return {
+      dec: dec,
+      hex: hexFormatted,
+      bin: binFormatted,
+      switches: activeSwitches.join(","),
+      isValid: true
+    };
+  }
+
+  function renderTable() {
+    const keys = Object.keys(memoryMap);
+    recordBadge.textContent = keys.length;
+
+    if (keys.length === 0) {
+      recordTbody.innerHTML = '<tr><td colspan="5" class="empty-tip">尚未儲存資料（輸入 5 碼後按 H 鍵儲存）</td></tr>';
+      return;
+    }
+
+    keys.sort((a, b) => parseInt(a, 16) - parseInt(b, 16));
+
+    recordTbody.innerHTML = keys.map(hexKey => {
+      const bedCode = memoryMap[hexKey];
+      const info = convertCodeRule(hexKey);
+      const rowClass = info.isValid ? "" : "invalid-row";
+      return `<tr class="${rowClass}">
+        <td>${info.dec}</td>
+        <td>${info.hex}</td>
+        <td>${info.bin}</td>
+        <td>${info.switches}</td>
+        <td>${bedCode}</td>
+      </tr>`;
+    }).join("");
+  }
+
   function saveSetting() {
     if (buffer.length === 5) {
-      memoryMap[buffer.slice(0, 2)] = buffer.slice(2, 5);
+      const prefix = buffer.slice(0, 2);
+      const bed = buffer.slice(2, 5);
+      memoryMap[prefix] = bed;
       resetOnNextInput = true;
+      renderTable();
     }
   }
 
@@ -178,7 +563,6 @@
       resetOnNextInput = true;
     }
   }
-
 </script>
 </body>
 </html>
