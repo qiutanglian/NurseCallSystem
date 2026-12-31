@@ -5,103 +5,66 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>HOLDYEAR MU-800 護理站主機面板模擬器</title>
 <style>
-  * { box-sizing: border-box; user-select: none; font-family: "Microsoft JhengHei", "Segoe UI", Arial, sans-serif; }
-  body {
-    background-color: #eef1f5;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 100vh;
-    margin: 0;
-    padding: 20px;
-    gap: 28px;
-  }
+  * { box-sizing: border-box; font-family: "Microsoft JhengHei", "Segoe UI", Arial, sans-serif; }
+  body { background-color: #eef1f5; display: flex; align-items: center; justify-content: center; min-height: 100vh; margin: 0; padding: 20px; gap: 24px; user-select: none; }
 
-  /* 左側儲存資料表格（電腦版直接並排顯示） */
-  .data-panel {
-    width: 470px;
-    height: 465px;
-    background: #ffffff;
-    border: 1px solid #c5cad1;
-    border-radius: 12px;
-    box-shadow: 0 10px 24px rgba(0,0,0,0.12);
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-  }
-  .data-header {
-    background: #2f4354;
-    color: #fff;
-    padding: 12px 16px;
-    font-size: 14px;
-    font-weight: bold;
-    letter-spacing: 0.5px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-  .data-header-right {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-  .data-header span { font-size: 11px; font-weight: normal; opacity: 0.85; }
-  .collapse-btn {
-    display: none;
-    background: rgba(255, 255, 255, 0.18);
-    color: #fff;
-    border: 1px solid rgba(255, 255, 255, 0.35);
-    border-radius: 4px;
-    padding: 3px 8px;
-    font-size: 12px;
-    font-weight: bold;
-    cursor: pointer;
-  }
-  .collapse-btn:active { background: rgba(255, 255, 255, 0.3); }
+  /* 左側資料表格 */
+  .data-panel { width: 560px; height: 495px; background: #fff; border: 1px solid #c5cad1; border-radius: 12px; box-shadow: 0 10px 24px rgba(0,0,0,0.12); display: flex; flex-direction: column; overflow: hidden; }
+  .data-header { background: #2f4354; color: #fff; padding: 10px 14px; font-size: 13px; font-weight: bold; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .data-header-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .data-header-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  .hdr-btn { background: rgba(255,255,255,0.16); color: #fff; border: 1px solid rgba(255,255,255,0.35); border-radius: 5px; padding: 4px 9px; font-size: 12px; font-weight: bold; cursor: pointer; white-space: nowrap; }
+  .hdr-btn:hover { background: rgba(255,255,255,0.28); }
+  .hdr-btn.btn-group-trigger { background: #3b6e8c; border-color: #6fa3c2; }
+  .hdr-btn.btn-join-active { background: #2e9e44; border-color: #7ee291; color: #fff; }
+  .collapse-btn { display: none; }
+  .collapse-btn.force-show { display: inline-block; }
 
-  /* 移動端左側 >> 展開按鈕與遮罩（電腦版隱藏） */
-  .mobile-drawer-toggle {
-    display: none;
-  }
-  .drawer-backdrop {
-    display: none;
-  }
+  .mobile-drawer-toggle, .drawer-backdrop { display: none; }
 
-  .table-wrapper {
-    flex: 1;
-    overflow-y: auto;
-  }
-  table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 13px;
-    text-align: center;
-  }
-  thead th {
-    position: sticky;
-    top: 0;
-    background: #dfe4ea;
-    color: #2c3a47;
-    padding: 9px 6px;
-    border-bottom: 1px solid #b8c0c8;
-    font-weight: bold;
-  }
-  tbody td {
-    padding: 8px 6px;
-    border-bottom: 1px solid #eceff3;
-    color: #222;
-    font-family: "Courier New", Courier, monospace;
-    font-weight: bold;
-  }
-  tbody tr:nth-child(even) { background-color: #f8fafc; }
-  tbody tr.invalid-row td { color: #c0392b; background-color: #fdf2f2; }
-  .empty-tip {
-    text-align: center;
-    color: #888;
-    padding: 40px 10px;
-    font-size: 13px;
-    font-family: "Microsoft JhengHei", sans-serif;
-  }
+  /* 群組選取模式提示條 */
+  .select-banner { display: none; background: #e8f4fd; color: #1b4f72; padding: 6px 12px; font-size: 12px; font-weight: bold; border-bottom: 1px solid #b8daff; justify-content: space-between; align-items: center; }
+  .select-banner.show { display: flex; }
+  .cancel-select-link { color: #c0392b; cursor: pointer; text-decoration: underline; font-size: 12px; }
+
+  .table-wrapper { flex: 1; overflow: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; text-align: center; }
+  thead th { position: sticky; top: 0; background: #dfe4ea; color: #2c3a47; padding: 8px 4px; border-bottom: 1px solid #b8c0c8; font-weight: bold; z-index: 2; white-space: nowrap; }
+  tbody tr.group-header-row td { background: #eef3f7; color: #243b4a; text-align: left; padding: 6px 10px; font-weight: 800; font-size: 13px; border-top: 1px solid #cbd3da; border-bottom: 1px solid #cbd3da; }
+  .grp-select-all-btn { display: none; float: right; background: #3b6e8c; color: #fff; border: none; border-radius: 4px; padding: 2px 8px; font-size: 11px; font-weight: bold; cursor: pointer; }
+  .grp-select-all-btn:hover { background: #2c556c; }
+  body.select-mode .grp-select-all-btn { display: inline-block; }
+
+  tbody tr.data-row td { padding: 6px 4px; border-bottom: 1px solid #eceff3; color: #222; font-family: "Courier New", Courier, monospace; font-weight: bold; }
+  tbody tr.data-row:nth-child(even) { background-color: #fafbfc; }
+  tbody tr.data-row.invalid-row td { color: #c0392b; background-color: #fdf2f2; }
+  body.select-mode tbody tr.data-row { cursor: pointer; }
+  body.select-mode tbody tr.data-row:hover { background-color: #eaf5ff; }
+  body.select-mode tbody tr.data-row.selected-row { background-color: #d4ebff; }
+
+  .chk-col { display: none; width: 32px; }
+  body.select-mode .chk-col { display: table-cell; }
+  .row-chk { width: 15px; height: 15px; cursor: pointer; accent-color: #2e9e44; }
+
+  .note-input { width: 88px; padding: 3px 5px; border: 1px solid #cfd6de; border-radius: 4px; font-size: 12px; font-family: "Microsoft JhengHei", sans-serif; color: #222; background: #fff; user-select: text; }
+  .note-input:focus { outline: none; border-color: #3b6e8c; background: #f4faff; }
+  .empty-tip { text-align: center; color: #888; padding: 40px 10px; font-size: 13px; }
+
+  /* 彈出視窗 */
+  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 2000; align-items: center; justify-content: center; padding: 16px; }
+  .modal-overlay.show { display: flex; }
+  .modal-box { background: #fff; width: 100%; max-width: 440px; border-radius: 10px; box-shadow: 0 12px 32px rgba(0,0,0,0.28); overflow: hidden; display: flex; flex-direction: column; }
+  .modal-head { background: #2f4354; color: #fff; padding: 12px 16px; font-weight: bold; font-size: 14px; display: flex; justify-content: space-between; align-items: center; }
+  .modal-close { background: none; border: none; color: #fff; font-size: 18px; cursor: pointer; line-height: 1; }
+  .modal-body { padding: 16px; display: flex; flex-direction: column; gap: 12px; font-size: 13px; color: #222; }
+  .modal-row { display: flex; flex-direction: column; gap: 6px; }
+  .modal-row label { font-weight: bold; color: #334; display: flex; align-items: center; gap: 6px; cursor: pointer; }
+  .modal-input, .modal-select, .modal-textarea { width: 100%; padding: 8px 10px; border: 1px solid #bcc5d0; border-radius: 6px; font-size: 13px; user-select: text; }
+  .modal-textarea { height: 150px; font-family: "Courier New", Courier, monospace; resize: vertical; white-space: pre; }
+  .modal-foot { padding: 10px 16px; background: #f4f6f8; border-top: 1px solid #e1e5ea; display: flex; justify-content: flex-end; gap: 8px; }
+  .m-btn { padding: 7px 14px; border-radius: 6px; border: 1px solid #b5bec8; background: #fff; color: #333; font-weight: bold; font-size: 13px; cursor: pointer; }
+  .m-btn.primary { background: #2f4354; border-color: #2f4354; color: #fff; }
+  .m-btn:active { transform: translateY(1px); }
 
   /* 主機外觀 */
   .console-wrapper { display: flex; align-items: flex-start; position: relative; filter: drop-shadow(0 18px 28px rgba(0,0,0,0.22)); }
@@ -128,9 +91,7 @@
   .top-tag { font-size: 9px; background: #fff; border: 1px solid #888; padding: 1px 4px; margin-bottom: 4px; color: #222; font-weight: bold; white-space: nowrap; }
   .sq-btn { width: 34px; height: 34px; border-radius: 4px; border: 2px solid #333; cursor: pointer; box-shadow: 0 3px 0 #555; transition: transform 0.08s; }
   .sq-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #555; }
-  .btn-yellow { background: #f2c922; }
-  .btn-green { background: #48b846; }
-  .btn-red { background: #d93829; }
+  .btn-yellow { background: #f2c922; } .btn-green { background: #48b846; } .btn-red { background: #d93829; }
   .bottom-eng { font-size: 9px; font-weight: bold; color: #333; margin-top: 4px; }
   .reset-sub { font-size: 9px; color: #444; margin-top: 2px; text-align: center; line-height: 1.2; }
   .keypad-panel { width: 310px; background: #c8ccd1; border: 1px solid #9da2a8; border-radius: 6px; padding: 12px 16px 16px; box-shadow: inset 0 1px 3px rgba(255,255,255,0.6); }
@@ -149,207 +110,83 @@
   .act-btn .en { font-size: 9px; opacity: 0.95; }
   .act-btn:active { transform: translateY(1px); }
 
-  /* 移動端 RWD：僅顯示 LCD 螢幕與按鍵區，左側提供 >> 抽屜圖示拉出表格 */
-  @media (max-width: 768px) {
-    body {
-      padding: 12px 12px 12px 26px;
-      align-items: flex-start;
-    }
-    .handset-cradle,
-    .brand-title,
-    .left-controls {
-      display: none !important;
-    }
-
-    /* 左側邊緣 >> 展開圖示按鈕 */
-    .mobile-drawer-toggle {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      position: fixed;
-      left: 0;
-      top: 50%;
-      transform: translateY(-50%);
-      width: 32px;
-      min-height: 68px;
-      padding: 8px 4px;
-      background: #2f4354;
-      color: #fff;
-      border: 1px solid #536b80;
-      border-left: none;
-      border-radius: 0 10px 10px 0;
-      box-shadow: 2px 4px 12px rgba(0, 0, 0, 0.28);
-      font-size: 15px;
-      font-weight: 900;
-      cursor: pointer;
-      z-index: 900;
-      gap: 4px;
-    }
-    .mobile-drawer-toggle .badge {
-      background: #8ba83b;
-      color: #1a2605;
-      font-size: 10px;
-      font-weight: 800;
-      padding: 1px 5px;
-      border-radius: 8px;
-      font-family: "Courier New", monospace;
-    }
-    .mobile-drawer-toggle.hidden {
-      display: none;
-    }
-
-    /* 半透明背景遮罩 */
-    .drawer-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.45);
-      z-index: 950;
-    }
-    .drawer-backdrop.show {
-      display: block;
-    }
-
-    /* 左側抽屜滑出表格 */
-    .data-panel {
-      position: fixed;
-      left: 0;
-      top: 0;
-      bottom: 0;
-      width: 90vw;
-      max-width: 440px;
-      height: 100dvh;
-      border-radius: 0 14px 14px 0;
-      border-left: none;
-      z-index: 1000;
-      transform: translateX(-105%);
-      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    .data-panel.open {
-      transform: translateX(0);
-    }
-    .collapse-btn {
-      display: inline-block;
-    }
-    table {
-      font-size: 12px;
-    }
-    thead th, tbody td {
-      padding: 8px 4px;
-    }
-
-    .console-wrapper {
-      width: 100%;
-      max-width: 400px;
-      margin: 0 auto;
-    }
-    .main-unit {
-      width: 100%;
-      height: auto;
-      padding: 16px;
-      border-radius: 16px;
-      gap: 16px;
-    }
-    .top-header-panel {
-      height: auto;
-      padding: 14px;
-      justify-content: center;
-    }
-    .lcd-bezel {
-      width: 100%;
-      padding: 10px;
-    }
-    .lcd-screen {
-      width: 100%;
-      height: 76px;
-      font-size: 26px;
-    }
-    .lower-section {
-      margin-top: 0;
-      height: auto;
-      width: 100%;
-    }
-    .keypad-panel {
-      width: 100%;
-      padding: 14px 14px 18px;
-    }
-    .num-grid {
-      gap: 10px 8px;
-      margin-bottom: 12px;
-    }
-    .num-btn {
-      height: 36px;
-      border-radius: 18px;
-      font-size: 16px;
-    }
-    .fn-grid {
-      gap: 10px 8px;
-      margin-bottom: 16px;
-    }
-    .fn-btn {
-      height: 38px;
-      font-size: 16px;
-    }
-    .fn-btn span {
-      font-size: 11px;
-    }
-    .action-grid {
-      gap: 10px 12px;
-    }
-    .act-btn {
-      height: 46px;
-    }
-    .act-btn .zh {
-      font-size: 13px;
-    }
-    .act-btn .en {
-      font-size: 11px;
-    }
+  /* 移動端 RWD */
+  @media (max-width: 960px) {
+    body { padding: 12px 12px 12px 26px; align-items: flex-start; }
+    .handset-cradle, .brand-title, .left-controls { display: none !important; }
+    .mobile-drawer-toggle { display: flex; flex-direction: column; align-items: center; justify-content: center; position: fixed; left: 0; top: 50%; transform: translateY(-50%); width: 32px; min-height: 68px; padding: 8px 4px; background: #2f4354; color: #fff; border: 1px solid #536b80; border-left: none; border-radius: 0 10px 10px 0; box-shadow: 2px 4px 12px rgba(0,0,0,0.28); font-size: 15px; font-weight: 900; cursor: pointer; z-index: 900; gap: 4px; }
+    .mobile-drawer-toggle .badge { background: #8ba83b; color: #1a2605; font-size: 10px; font-weight: 800; padding: 1px 5px; border-radius: 8px; font-family: "Courier New", monospace; }
+    .mobile-drawer-toggle.hidden { display: none; }
+    .drawer-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 950; }
+    .drawer-backdrop.show { display: block; }
+    .data-panel { position: fixed; left: 0; top: 0; bottom: 0; width: 94vw; max-width: 540px; height: 100dvh; border-radius: 0 14px 14px 0; border-left: none; z-index: 1000; transform: translateX(-105%); transition: transform 0.26s cubic-bezier(0.22,1,0.36,1); }
+    .data-panel.open { transform: translateX(0); }
+    .collapse-btn { display: inline-block; }
+    .console-wrapper { width: 100%; max-width: 400px; margin: 0 auto; }
+    .main-unit { width: 100%; height: auto; padding: 16px; border-radius: 16px; gap: 16px; }
+    .top-header-panel { height: auto; padding: 14px; justify-content: center; }
+    .lcd-bezel { width: 100%; padding: 10px; }
+    .lcd-screen { width: 100%; height: 76px; font-size: 26px; }
+    .lower-section { margin-top: 0; height: auto; width: 100%; }
+    .keypad-panel { width: 100%; padding: 14px 14px 18px; }
+    .num-grid { gap: 10px 8px; margin-bottom: 12px; }
+    .num-btn { height: 36px; border-radius: 18px; font-size: 16px; }
+    .fn-grid { gap: 10px 8px; margin-bottom: 16px; }
+    .fn-btn { height: 38px; font-size: 16px; }
+    .fn-btn span { font-size: 11px; }
+    .action-grid { gap: 10px 12px; }
+    .act-btn { height: 46px; }
+    .act-btn .zh { font-size: 13px; }
+    .act-btn .en { font-size: 11px; }
   }
 </style>
 </head>
 <body>
 
-<!-- 移動端左側 >> 展開按鈕 -->
 <button type="button" class="mobile-drawer-toggle" id="drawer-toggle" onclick="toggleDrawer(true)" title="展開已儲存對照表">
   <span>&gt;&gt;</span>
   <span class="badge" id="record-badge">0</span>
 </button>
-
-<!-- 移動端點擊背景收合遮罩 -->
 <div class="drawer-backdrop" id="drawer-backdrop" onclick="toggleDrawer(false)"></div>
 
-<!-- 左側：即時儲存對照表（電腦版常駐、移動端抽屜展開） -->
 <div class="data-panel" id="data-panel">
   <div class="data-header">
-    <div>已儲存編碼與床號對照表</div>
+    <div class="data-header-left">
+      <span>已儲存編碼與床號對照表</span>
+      <button type="button" class="hdr-btn btn-group-trigger" onclick="openGroupModal()">群組</button>
+      <button type="button" class="hdr-btn" onclick="openExportModal()">匯出</button>
+      <button type="button" class="hdr-btn" onclick="openImportModal()">匯入</button>
+    </div>
     <div class="data-header-right">
-      <span>範圍 0～95</span>
-      <button type="button" class="collapse-btn" onclick="toggleDrawer(false)">&lt;&lt; 收合</button>
+      <button type="button" class="hdr-btn collapse-btn" id="right-action-btn" onclick="handleRightHeaderBtn()">&lt;&lt; 收合</button>
     </div>
   </div>
+
+  <div class="select-banner" id="select-banner">
+    <span id="select-banner-text">目標群組：-（點擊整列可勾選）</span>
+    <span class="cancel-select-link" onclick="exitSelectMode()">取消選取</span>
+  </div>
+
   <div class="table-wrapper">
     <table>
       <thead>
         <tr>
+          <th class="chk-col"><input type="checkbox" class="row-chk" id="select-all-chk" onclick="toggleSelectAll(this.checked)" title="全選"></th>
           <th>十進制</th>
           <th>16進制</th>
           <th>二進制</th>
           <th>開關編號</th>
           <th>床號表</th>
+          <th>備註</th>
         </tr>
       </thead>
       <tbody id="record-tbody">
-        <tr>
-          <td colspan="5" class="empty-tip">尚未儲存資料（輸入 5 碼後按 H 鍵儲存）</td>
-        </tr>
+        <tr><td colspan="7" class="empty-tip">尚未儲存資料（輸入 5 碼後按 H 鍵儲存，或點擊「匯入」）</td></tr>
       </tbody>
     </table>
   </div>
 </div>
 
-<!-- 右側：主機面板 -->
 <div class="console-wrapper">
   <div class="handset-cradle">
     <div class="handset">
@@ -413,10 +250,75 @@
   </div>
 </div>
 
+<!-- 彈窗 1：群組 -->
+<div class="modal-overlay" id="group-modal">
+  <div class="modal-box">
+    <div class="modal-head"><span>選擇或建立群組</span><button type="button" class="modal-close" onclick="closeModal('group-modal')">&times;</button></div>
+    <div class="modal-body">
+      <div class="modal-row">
+        <label><input type="radio" name="grp-mode" value="existing" id="grp-radio-existing" onchange="toggleGroupInput()"> 選擇現有群組（或移出至無群組）</label>
+        <select class="modal-select" id="grp-existing-select" disabled></select>
+      </div>
+      <div class="modal-row">
+        <label><input type="radio" name="grp-mode" value="new" id="grp-radio-new" checked onchange="toggleGroupInput()"> 新建立群組</label>
+        <input type="text" class="modal-input" id="grp-new-input" placeholder="請輸入群組名稱（例如：A、3F護理站）">
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="m-btn" onclick="closeModal('group-modal')">取消</button>
+      <button type="button" class="m-btn primary" onclick="confirmGroupSelection()">確認</button>
+    </div>
+  </div>
+</div>
+
+<!-- 彈窗 2：匯出 -->
+<div class="modal-overlay" id="export-modal">
+  <div class="modal-box">
+    <div class="modal-head"><span>匯出對照表（Tab 分隔格式）</span><button type="button" class="modal-close" onclick="closeModal('export-modal')">&times;</button></div>
+    <div class="modal-body">
+      <div class="modal-row">
+        <label>匯出內容預覽（欄位以 Tab 分隔）：</label>
+        <textarea class="modal-textarea" id="export-textarea" readonly></textarea>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="m-btn" onclick="closeModal('export-modal')">關閉</button>
+      <button type="button" class="m-btn" onclick="copyExportText()">純文字複製</button>
+      <button type="button" class="m-btn primary" onclick="downloadExportFile()">檔案匯出 (.csv)</button>
+    </div>
+  </div>
+</div>
+
+<!-- 彈窗 3：匯入 -->
+<div class="modal-overlay" id="import-modal">
+  <div class="modal-box">
+    <div class="modal-head"><span>匯入對照表（支援群組與 Tab 分隔）</span><button type="button" class="modal-close" onclick="closeModal('import-modal')">&times;</button></div>
+    <div class="modal-body">
+      <div class="modal-row">
+        <label>方式一：選擇檔案匯入（.csv / .tsv / .txt）</label>
+        <input type="file" id="import-file-input" accept=".csv,.tsv,.txt" onchange="handleImportFile(event)">
+      </div>
+      <div class="modal-row">
+        <label>方式二：貼上純文字內容匯入</label>
+        <textarea class="modal-textarea" id="import-textarea" placeholder="請貼上匯出的文字內容..."></textarea>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="m-btn" onclick="closeModal('import-modal')">取消</button>
+      <button type="button" class="m-btn primary" onclick="confirmImportText()">確認匯入純文字</button>
+    </div>
+  </div>
+</div>
+
 <script>
   let buffer = "";
   let resetOnNextInput = false;
   const memoryMap = {};
+  let groupOrder = [];
+  let isSelectMode = false;
+  let targetGroupName = "";
+  const selectedKeys = new Set();
+
   const line1 = document.getElementById("lcd-line1");
   const line2 = document.getElementById("lcd-line2");
   const recordTbody = document.getElementById("record-tbody");
@@ -424,6 +326,10 @@
   const dataPanel = document.getElementById("data-panel");
   const drawerToggle = document.getElementById("drawer-toggle");
   const drawerBackdrop = document.getElementById("drawer-backdrop");
+  const rightActionBtn = document.getElementById("right-action-btn");
+  const selectBanner = document.getElementById("select-banner");
+  const selectBannerText = document.getElementById("select-banner-text");
+  const selectAllChk = document.getElementById("select-all-chk");
 
   const nums = ["1","2","3","4","5","6","7","8","9","0"];
   const numGrid = document.getElementById("num-grid");
@@ -454,10 +360,15 @@
       drawerBackdrop.classList.add("show");
       drawerToggle.classList.add("hidden");
     } else {
+      if (isSelectMode) exitSelectMode();
       dataPanel.classList.remove("open");
       drawerBackdrop.classList.remove("show");
       drawerToggle.classList.remove("hidden");
     }
+  }
+
+  function closeModal(id) {
+    document.getElementById(id).classList.remove("show");
   }
 
   function renderScreen() {
@@ -484,39 +395,20 @@
 
     if (dec < 0 || dec > 95) {
       const note = (dec >= 96 && dec <= 100) ? "未開放(96~100)" : "超出範圍(>95)";
-      return {
-        dec: dec,
-        hex: hexFormatted,
-        bin: binFormatted,
-        switches: note,
-        isValid: false
-      };
+      return { dec: dec, hex: hexFormatted, bin: binFormatted, switches: note, isValid: false };
     }
-
     if (dec === 0) {
-      return {
-        dec: 0,
-        hex: "00",
-        bin: "0000 0000",
-        switches: "全部 OFF",
-        isValid: true
-      };
+      return { dec: 0, hex: "00", bin: "0000 0000", switches: "全部 OFF", isValid: true };
     }
-
     const activeSwitches = [];
     for (let n = 1; n <= 7; n++) {
-      if ((dec & (1 << (n - 1))) !== 0) {
-        activeSwitches.push(n);
-      }
+      if ((dec & (1 << (n - 1))) !== 0) activeSwitches.push(n);
     }
+    return { dec: dec, hex: hexFormatted, bin: binFormatted, switches: activeSwitches.join(","), isValid: true };
+  }
 
-    return {
-      dec: dec,
-      hex: hexFormatted,
-      bin: binFormatted,
-      switches: activeSwitches.join(","),
-      isValid: true
-    };
+  function escapeHtml(str) {
+    return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
 
   function renderTable() {
@@ -524,31 +416,77 @@
     recordBadge.textContent = keys.length;
 
     if (keys.length === 0) {
-      recordTbody.innerHTML = '<tr><td colspan="5" class="empty-tip">尚未儲存資料（輸入 5 碼後按 H 鍵儲存）</td></tr>';
+      recordTbody.innerHTML = '<tr><td colspan="7" class="empty-tip">尚未儲存資料（輸入 5 碼後按 H 鍵儲存，或點擊「匯入」）</td></tr>';
+      selectAllChk.checked = false;
       return;
     }
 
-    keys.sort((a, b) => parseInt(a, 16) - parseInt(b, 16));
+    const activeGroups = [...groupOrder];
+    keys.forEach(k => {
+      const g = memoryMap[k].group || "";
+      if (g && !activeGroups.includes(g)) activeGroups.push(g);
+    });
 
-    recordTbody.innerHTML = keys.map(hexKey => {
-      const bedCode = memoryMap[hexKey];
-      const info = convertCodeRule(hexKey);
-      const rowClass = info.isValid ? "" : "invalid-row";
-      return `<tr class="${rowClass}">
-        <td>${info.dec}</td>
-        <td>${info.hex}</td>
-        <td>${info.bin}</td>
-        <td>${info.switches}</td>
-        <td>${bedCode}</td>
-      </tr>`;
-    }).join("");
+    const hasUngrouped = keys.some(k => !memoryMap[k].group);
+    const displaySections = [...activeGroups];
+    if (hasUngrouped) displaySections.push("");
+
+    let html = "";
+    displaySections.forEach(grpName => {
+      const groupKeys = keys
+        .filter(k => (memoryMap[k].group || "") === grpName)
+        .sort((a, b) => parseInt(a, 16) - parseInt(b, 16));
+
+      if (groupKeys.length === 0) return;
+
+      if (activeGroups.length > 0) {
+        const titleText = grpName === "" ? "無群組" : escapeHtml(grpName);
+        const selectAllBtnHtml = grpName === ""
+          ? `<button type="button" class="grp-select-all-btn" onclick="selectAllUngrouped(event)">選取全部</button>`
+          : "";
+        html += `<tr class="group-header-row"><td colspan="7">${titleText}${selectAllBtnHtml}</td></tr>`;
+      }
+
+      groupKeys.forEach(hexKey => {
+        const item = memoryMap[hexKey];
+        const info = convertCodeRule(hexKey);
+        const isChecked = selectedKeys.has(hexKey);
+        const trClasses = ["data-row"];
+        if (!info.isValid) trClasses.push("invalid-row");
+        if (isChecked) trClasses.push("selected-row");
+
+        html += `<tr class="${trClasses.join(" ")}" onclick="handleRowClick(event, '${hexKey}')">
+          <td class="chk-col"><input type="checkbox" class="row-chk" ${isChecked ? "checked" : ""} onclick="toggleRowSelect(event, '${hexKey}')"></td>
+          <td>${info.dec}</td>
+          <td>${info.hex}</td>
+          <td>${info.bin}</td>
+          <td>${info.switches}</td>
+          <td>${escapeHtml(item.bed)}</td>
+          <td><input type="text" class="note-input" value="${escapeHtml(item.note)}" placeholder="備註" onclick="event.stopPropagation()" oninput="updateNote('${hexKey}', this.value)"></td>
+        </tr>`;
+      });
+    });
+
+    recordTbody.innerHTML = html;
+    selectAllChk.checked = keys.length > 0 && selectedKeys.size === keys.length;
+  }
+
+  function updateNote(hexKey, val) {
+    if (memoryMap[hexKey]) {
+      memoryMap[hexKey].note = val.replace(/[\r\n\t]+/g, " ");
+    }
   }
 
   function saveSetting() {
     if (buffer.length === 5) {
       const prefix = buffer.slice(0, 2);
       const bed = buffer.slice(2, 5);
-      memoryMap[prefix] = bed;
+      const existing = memoryMap[prefix];
+      memoryMap[prefix] = {
+        bed: bed,
+        note: existing ? existing.note : "",
+        group: existing ? existing.group : ""
+      };
       resetOnNextInput = true;
       renderTable();
     }
@@ -557,10 +495,313 @@
   function pushTalk() {
     const prefix = buffer.slice(0, 2);
     if (prefix.length === 2) {
-      const result = memoryMap[prefix] !== undefined ? memoryMap[prefix] : "";
+      const item = memoryMap[prefix];
+      const result = item !== undefined ? item.bed : "";
       buffer = prefix + result;
       renderScreen();
       resetOnNextInput = true;
+    }
+  }
+
+  /* ====== 群組功能 ====== */
+  function openGroupModal() {
+    const existingSelect = document.getElementById("grp-existing-select");
+    const radioExisting = document.getElementById("grp-radio-existing");
+    const radioNew = document.getElementById("grp-radio-new");
+    const newInput = document.getElementById("grp-new-input");
+
+    const allGroups = [...groupOrder];
+    Object.keys(memoryMap).forEach(k => {
+      const g = memoryMap[k].group;
+      if (g && !allGroups.includes(g)) allGroups.push(g);
+    });
+
+    existingSelect.innerHTML = "";
+    allGroups.forEach(g => {
+      const opt = document.createElement("option");
+      opt.value = g;
+      opt.textContent = g;
+      existingSelect.appendChild(opt);
+    });
+    const ungroupedOpt = document.createElement("option");
+    ungroupedOpt.value = "**UNGROUPED**";
+    ungroupedOpt.textContent = "無群組（移出群組）";
+    existingSelect.appendChild(ungroupedOpt);
+
+    newInput.value = "";
+    if (allGroups.length > 0) {
+      radioExisting.checked = true;
+    } else {
+      radioNew.checked = true;
+    }
+    toggleGroupInput();
+    document.getElementById("group-modal").classList.add("show");
+  }
+
+  function toggleGroupInput() {
+    const isNew = document.getElementById("grp-radio-new").checked;
+    document.getElementById("grp-existing-select").disabled = isNew;
+    document.getElementById("grp-new-input").disabled = !isNew;
+    if (isNew) document.getElementById("grp-new-input").focus();
+  }
+
+  function confirmGroupSelection() {
+    const isNew = document.getElementById("grp-radio-new").checked;
+    let chosen = "";
+    if (isNew) {
+      chosen = document.getElementById("grp-new-input").value.trim().replace(/[\r\n\t]+/g, " ");
+      if (!chosen) {
+        alert("請輸入群組名稱！");
+        return;
+      }
+      if (chosen === "無群組") {
+        alert("「無群組」為系統保留名稱，請輸入其他名稱！");
+        return;
+      }
+      if (!groupOrder.includes(chosen)) groupOrder.push(chosen);
+    } else {
+      const val = document.getElementById("grp-existing-select").value;
+      chosen = val === "**UNGROUPED**" ? "" : val;
+    }
+
+    closeModal("group-modal");
+    enterSelectMode(chosen);
+  }
+
+  function enterSelectMode(grpName) {
+    isSelectMode = true;
+    targetGroupName = grpName;
+    selectedKeys.clear();
+    document.body.classList.add("select-mode");
+
+    const label = grpName === "" ? "無群組" : grpName;
+    selectBannerText.textContent = `目標群組：【${label}】（點擊整列可選取）`;
+    selectBanner.classList.add("show");
+
+    rightActionBtn.textContent = "加入";
+    rightActionBtn.classList.add("btn-join-active", "force-show");
+    renderTable();
+  }
+
+  function exitSelectMode() {
+    isSelectMode = false;
+    targetGroupName = "";
+    selectedKeys.clear();
+    document.body.classList.remove("select-mode");
+    selectBanner.classList.remove("show");
+
+    rightActionBtn.innerHTML = "&lt;&lt; 收合";
+    rightActionBtn.classList.remove("btn-join-active", "force-show");
+    renderTable();
+  }
+
+  function handleRightHeaderBtn() {
+    if (isSelectMode) {
+      selectedKeys.forEach(hexKey => {
+        if (memoryMap[hexKey]) {
+          memoryMap[hexKey].group = targetGroupName;
+        }
+      });
+      exitSelectMode();
+    } else {
+      toggleDrawer(false);
+    }
+  }
+
+  function handleRowClick(event, hexKey) {
+    if (!isSelectMode) return;
+    if (selectedKeys.has(hexKey)) selectedKeys.delete(hexKey);
+    else selectedKeys.add(hexKey);
+    renderTable();
+  }
+
+  function toggleRowSelect(event, hexKey) {
+    event.stopPropagation();
+    if (selectedKeys.has(hexKey)) selectedKeys.delete(hexKey);
+    else selectedKeys.add(hexKey);
+    renderTable();
+  }
+
+  function toggleSelectAll(checked) {
+    selectedKeys.clear();
+    if (checked) {
+      Object.keys(memoryMap).forEach(k => selectedKeys.add(k));
+    }
+    renderTable();
+  }
+
+  function selectAllUngrouped(event) {
+    event.stopPropagation();
+    const ungroupedKeys = Object.keys(memoryMap).filter(k => !memoryMap[k].group);
+    if (ungroupedKeys.length === 0) return;
+
+    const allSelected = ungroupedKeys.every(k => selectedKeys.has(k));
+    if (allSelected) {
+      ungroupedKeys.forEach(k => selectedKeys.delete(k));
+    } else {
+      ungroupedKeys.forEach(k => selectedKeys.add(k));
+    }
+    renderTable();
+  }
+
+  /* ====== 匯出功能（Tab 分隔） ====== */
+  function generateExportText() {
+    const keys = Object.keys(memoryMap);
+    if (keys.length === 0) return "";
+
+    const activeGroups = [...groupOrder];
+    keys.forEach(k => {
+      const g = memoryMap[k].group || "";
+      if (g && !activeGroups.includes(g)) activeGroups.push(g);
+    });
+    const hasUngrouped = keys.some(k => !memoryMap[k].group);
+
+    const lines = [];
+    const headerLine = ["十進制", "16進制", "二進制", "開關編號", "床號表", "備註"].join("\t");
+
+    if (activeGroups.length === 0) {
+      lines.push(headerLine);
+      keys.sort((a, b) => parseInt(a, 16) - parseInt(b, 16)).forEach(hexKey => {
+        const item = memoryMap[hexKey];
+        const info = convertCodeRule(hexKey);
+        lines.push([info.dec, info.hex, info.bin, info.switches, item.bed, item.note || ""].join("\t"));
+      });
+    } else {
+      const sections = [...activeGroups];
+      if (hasUngrouped) sections.push("");
+
+      sections.forEach(grpName => {
+        const groupKeys = keys
+          .filter(k => (memoryMap[k].group || "") === grpName)
+          .sort((a, b) => parseInt(a, 16) - parseInt(b, 16));
+        if (groupKeys.length === 0) return;
+
+        lines.push(grpName === "" ? "無群組" : grpName);
+        lines.push(headerLine);
+        groupKeys.forEach(hexKey => {
+          const item = memoryMap[hexKey];
+          const info = convertCodeRule(hexKey);
+          lines.push([info.dec, info.hex, info.bin, info.switches, item.bed, item.note || ""].join("\t"));
+        });
+      });
+    }
+
+    return lines.join("\n");
+  }
+
+  function openExportModal() {
+    const text = generateExportText();
+    if (!text) {
+      alert("目前沒有可匯出的資料！");
+      return;
+    }
+    document.getElementById("export-textarea").value = text;
+    document.getElementById("export-modal").classList.add("show");
+  }
+
+  function copyExportText() {
+    const ta = document.getElementById("export-textarea");
+    ta.select();
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(ta.value).then(() => alert("已複製純文字到剪貼簿！"));
+    } else {
+      document.execCommand("copy");
+      alert("已複製純文字到剪貼簿！");
+    }
+  }
+
+  function downloadExportFile() {
+    const text = document.getElementById("export-textarea").value;
+    const blob = new Blob(["\uFEFF" + text], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "MU800_床號編碼對照表.csv";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
+  /* ====== 匯入功能（支援檔案與純文字） ====== */
+  function openImportModal() {
+    document.getElementById("import-file-input").value = "";
+    document.getElementById("import-textarea").value = "";
+    document.getElementById("import-modal").classList.add("show");
+  }
+
+  function handleImportFile(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      parseAndImportText(e.target.result);
+      closeModal("import-modal");
+    };
+    reader.readAsText(file, "UTF-8");
+  }
+
+  function confirmImportText() {
+    const text = document.getElementById("import-textarea").value;
+    if (!text.trim()) {
+      alert("請先貼上要匯入的純文字內容！");
+      return;
+    }
+    parseAndImportText(text);
+    closeModal("import-modal");
+  }
+
+  function parseAndImportText(rawText) {
+    const cleanText = rawText.replace(/^\uFEFF/, "");
+    const lines = cleanText.split(/\r?\n/);
+    let currentGroup = "";
+    let importedCount = 0;
+
+    lines.forEach(line => {
+      const trimmed = line.trim();
+      if (!trimmed) return;
+
+      const cols = line.split("\t");
+      if (cols.length === 1) {
+        const title = cols[0].trim();
+        if (title === "無群組") {
+          currentGroup = "";
+        } else {
+          currentGroup = title;
+          if (!groupOrder.includes(currentGroup)) groupOrder.push(currentGroup);
+        }
+        return;
+      }
+
+      if (cols[0].trim() === "十進制" || cols[1].trim() === "16進制") {
+        return;
+      }
+
+      let hexKey = (cols[1] || "").trim().toUpperCase();
+      if (!hexKey && cols[0] && !isNaN(parseInt(cols[0].trim(), 10))) {
+        hexKey = parseInt(cols[0].trim(), 10).toString(16).toUpperCase().padStart(2, "0");
+      }
+      if (hexKey.length === 1) hexKey = "0" + hexKey;
+
+      const bed = (cols[4] || "").trim();
+      const note = (cols[5] || "").trim();
+
+      if (/^[0-9A-F]{2}$/.test(hexKey)) {
+        memoryMap[hexKey] = {
+          bed: bed,
+          note: note,
+          group: currentGroup
+        };
+        importedCount++;
+      }
+    });
+
+    if (importedCount > 0) {
+      if (isSelectMode) exitSelectMode();
+      renderTable();
+      alert(`成功匯入 ${importedCount} 筆資料！`);
+    } else {
+      alert("未偵測到有效的 Tab 分隔編碼資料，請確認格式是否正確。");
     }
   }
 </script>
